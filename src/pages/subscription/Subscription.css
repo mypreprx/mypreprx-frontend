@@ -178,6 +178,10 @@
   margin-top: 8px;
 }
 
+.sub-actions-end {
+  justify-content: flex-end;
+}
+
 /* Plan highlight row */
 .sub-plan-row {
   display: flex;
@@ -377,22 +381,6 @@
   width: 100%;
 }
 
-/* Cancel / warning notice */
-.sub-notice {
-  background: #fff5f5;
-  border: 1px solid #fed7d7;
-  border-radius: 16px;
-  padding: 20px;
-  font-size: var(--text-sm, 14px);
-  font-weight: 500;
-  color: #c53030;
-  line-height: 1.6;
-}
-
-.sub-notice strong {
-  font-weight: 700;
-}
-
 /* Reason radio list */
 .sub-reason-list {
   display: flex;
@@ -435,6 +423,96 @@
   font-weight: 500;
   color: var(--color-text-muted, #555555);
   line-height: 1.5;
+}
+
+/* Optional free-text detail for the "Other" survey answer */
+.sub-textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: "Poppins", sans-serif;
+  color: var(--color-text-main, #213547);
+  outline: none;
+  background-color: #ffffff;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 90px;
+  transition: border-color 0.2s ease-in-out;
+}
+
+.sub-textarea::placeholder {
+  color: #a0aec0;
+  font-weight: 400;
+}
+
+.sub-textarea:focus {
+  border-color: var(--color-primary-teal, #00a5b7);
+}
+
+/* "Are you sure?" confirmation step */
+.sub-confirm-box {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1.5px solid #fed7d7;
+  border-radius: 16px;
+  background: #fffafa;
+}
+
+.sub-confirm-text {
+  margin: 0;
+  font-size: var(--text-sm, 14px);
+  font-weight: 500;
+  color: var(--color-text-muted, #555555);
+  line-height: 1.6;
+}
+
+.sub-confirm-reason {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  font-size: var(--text-sm, 14px);
+  color: var(--color-text-main, #213547);
+}
+
+.sub-confirm-reason span {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #a0aec0;
+}
+
+.sub-link-btn {
+  align-self: center;
+  margin-top: 16px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary-teal, #00a5b7);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sub-link-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Cancel page: secondary links align to the right edge under the action row */
+.sub-link-btn-end {
+  display: block;
+  align-self: flex-end;
+  margin-left: auto;
+  text-align: right;
 }
 
 @media (max-width: 600px) {
