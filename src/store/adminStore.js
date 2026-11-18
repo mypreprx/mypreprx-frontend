@@ -300,6 +300,19 @@ const useAdminStore = create((set, get) => ({
         }
     },
 
+    // Permanent (hard) delete of one or more accounts. Cannot be undone.
+    deleteUsers: async (userIds) => {
+        try {
+            const response = await api.delete('/admin/users', { data: { userIds } });
+            toast.success(response.data?.message || 'Users deleted permanently');
+            await useAdminStore.getState().fetchUsers();
+            return response.data?.data || null;
+        } catch (err) {
+            toast.error(err.response?.data?.message || 'Failed to delete users');
+            return null;
+        }
+    },
+
     fetchDashboardData: async () => {
         set({ isLoading: true, error: null });
         try {

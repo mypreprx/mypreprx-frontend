@@ -141,7 +141,7 @@ const getSubscriptionInfo = (user) => {
 };
 
 const AdminUsers = () => {
-    const { users, isLoading, error, fetchUsers, cancelUserSubscription } = useAdminStore();
+    const { users, isLoading, error, fetchUsers, cancelUserSubscription, deleteUsers } = useAdminStore();
     const [searchTerm, setSearchTerm] = useState('');
     const [roleFilter, setRoleFilter] = useState('all');
     const [statusFilter, setStatusFilter] = useState('all');
@@ -149,6 +149,9 @@ const AdminUsers = () => {
     const [subscriptionFilter, setSubscriptionFilter] = useState('all');
     const [cancellingId, setCancellingId] = useState(null);
     const [detailUser, setDetailUser] = useState(null);
+    const [selectionMode, setSelectionMode] = useState(false);
+    const [selectedIds, setSelectedIds] = useState([]);
+    const [isDeleting, setIsDeleting] = useState(false);
     const modalBodyRef = useRef(null);
 
     useEffect(() => {
@@ -178,6 +181,35 @@ const AdminUsers = () => {
         setCancellingId(userId);
         await cancelUserSubscription(userId);
         setCancellingId(null);
+    };
+
+    const exitSelectionMode = () => {
+        setSelectionMode(false);
+        setSelectedIds([]);
+    };
+
+    const toggleSelected = (userId) => {
+        setSelectedIds((current) => current.includes(userId)
+            ? current.filter((id) => id !== userId)
+            : [...current, userId]);
+    };
+
+    const handleDeleteSelected = async () => {
+        if (selectedIds.length === 0 || isDeleting) return;
+        const label = selectedIds.length === 1
+            ? 'this user'
+            : `these ${selectedIds.length} users`;
+        const ok = window.confirm(`Permanently delete ${label}? This is a hard delete and cannot be undone.`);
+        if (!ok) return;
+
+        setIsDeleting(true);
+        const result = await deleteUsers(selectedIds);
+        setIsDeleting(false);
+
+        if (result) {
+            if (detailUser && selectedIds.includes(detailUser._id)) setDetailUser(null);
+            exitSelectionMode();
+        }
     };
 
     const filteredUsers = users.filter(user => {
@@ -219,6 +251,13 @@ const AdminUsers = () => {
         detailSub.promoExpiredAt
     ) ? detailSub : null;
 
+    const allVisibleSelected = filteredUsers.length > 0 &&
+        filteredUsers.every((user) => selectedIds.includes(user._id));
+
+    const toggleSelectAllVisible = () => {
+        setSelectedIds(allVisibleSelected ? [] : filteredUsers.map((user) => user._id));
+    };
+
 
     if (isLoading && users.length === 0) {
         return <div className={styles.loading}>Loading users...</div>;
@@ -235,7 +274,53 @@ const AdminUsers = () => {
                     <h2 className={styles.title}>Users Management</h2>
                     <p className={styles.description}>View and manage all registered users and admins.</p>
                 </div>
+                <button
+                    type="button"
+                    className={`${styles.deleteUsersBtn} ${selectionMode ? styles.deleteUsersBtnActive : ''}`}
+                    onClick={() => {
+                        if (selectionMode) exitSelectionMode();
+                        else setSelectionMode(true);
+                    }}
+                >
+                    Delete Users
+                </button>
             </div>
+
+            {selectionMode && (
+                <div className={styles.selectionBar}>
+                    <div className={styles.selectionInfo}>
+                        <strong>{selectedIds.length}</strong> {selectedIds.length === 1 ? 'user' : 'users'} selected
+                    </div>
+                    <div className={styles.selectionActions}>
+                        <button
+                            type="button"
+                            className={styles.selectAllBtn}
+                            onClick={toggleSelectAllVisible}
+                            disabled={filteredUsers.length === 0 || isDeleting}
+                        >
+                            {allVisibleSelected ? 'Clear selection' : 'Select all'}
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.cancelSelectionBtn}
+                            onClick={exitSelectionMode}
+                            disabled={isDeleting}
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.deleteSelectedBtn}
+                            onClick={handleDeleteSelected}
+                            disabled={selectedIds.length === 0 || isDeleting}
+                        >
+                            {isDeleting
+                                ? 'Deleting…'
+                                : `Delete selected${selectedIds.length ? ` (${selectedIds.length})` : ''}`}
+                        </button>
+                    </div>
+                </div>
+            )}
 
             <div className={styles.controls}>
                 <div className={styles.searchWrapper}>
@@ -298,6 +383,17 @@ const AdminUsers = () => {
                 <table className={styles.table}>
                     <thead>
                         <tr>
+                            {selectionMode && (
+                                <th className={styles.checkboxCell}>
+                                    <input
+                                        type="checkbox"
+                                        className={styles.rowCheckbox}
+                                        checked={allVisibleSelected}
+                                        onChange={toggleSelectAllVisible}
+                                        aria-label="Select all users"
+                                    />
+                                </th>
+                            )}
                             <th>#</th>
                             <th>User</th>
                             <th>Email</th>
@@ -311,25 +407,44 @@ const AdminUsers = () => {
                     <tbody>
                         {filteredUsers.length === 0 ? (
                             <tr>
-                                <td colSpan="8" className={styles.noData}>No accounts found</td>
+                                <td colSpan={selectionMode ? 9 : 8} className={styles.noData}>No accounts found</td>
                             </tr>
                         ) : (
                             filteredUsers.reverse().map((user, index) => {
                                 const subscription = getSubscriptionInfo(user);
+                                const isSelected = selectedIds.includes(user._id);
                                 return (
                                     <tr
                                         key={user._id}
                                         className={styles.clickableRow}
-                                        onClick={() => setDetailUser(user)}
+                                        onClick={() => {
+                                            if (selectionMode) toggleSelected(user._id);
+                                            else setDetailUser(user);
+                                        }}
                                         onKeyDown={(e) => {
                                             if (e.key === 'Enter' || e.key === ' ') {
                                                 e.preventDefault();
-                                                setDetailUser(user);
+                                                if (selectionMode) toggleSelected(user._id);
+                                                else setDetailUser(user);
                                             }
                                         }}
                                         tabIndex={0}
-                                        title="Click to view full subscription details"
+                                        title={selectionMode ? 'Click to select this user' : 'Click to view full subscription details'}
                                     >
+                                        {selectionMode && (
+                                            <td
+                                                className={styles.checkboxCell}
+                                                onClick={(e) => e.stopPropagation()}
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    className={styles.rowCheckbox}
+                                                    checked={isSelected}
+                                                    onChange={() => toggleSelected(user._id)}
+                                                    aria-label={`Select ${user.username}`}
+                                                />
+                                            </td>
+                                        )}
                                         <td>{index + 1}</td>
                                         <td>
                                             <div className={styles.userCell}>

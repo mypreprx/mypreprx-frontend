@@ -8,6 +8,10 @@
 .header {
     padding: 25px 30px;
     border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
 }
 
 .title {
@@ -304,6 +308,135 @@
 .cancelSubBtn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+/* Header "Delete Users" + bulk selection bar */
+.deleteUsersBtn {
+    flex-shrink: 0;
+    padding: 10px 18px;
+    border: 1px solid #e53e3e;
+    border-radius: 8px;
+    background: #fff;
+    color: #c53030;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.deleteUsersBtn:hover {
+    background: #fff5f5;
+}
+
+.deleteUsersBtnActive {
+    background: #e53e3e;
+    color: #fff;
+}
+
+.deleteUsersBtnActive:hover {
+    background: #c53030;
+}
+
+.selectionBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 22px;
+    background: #fff5f5;
+    border-bottom: 1px solid #fed7d7;
+}
+
+.selectionInfo {
+    color: #c53030;
+    font-size: 13px;
+}
+
+.selectionActions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.selectAllBtn,
+.cancelSelectionBtn,
+.deleteSelectedBtn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.selectAllBtn {
+    border: 1px solid #cbd5e0;
+    background: #fff;
+    color: #083862;
+}
+
+.selectAllBtn:hover {
+    background: #eef2f7;
+}
+
+.cancelSelectionBtn {
+    border: 1px solid #cbd5e0;
+    background: #fff;
+    color: #4a5568;
+}
+
+.cancelSelectionBtn:hover {
+    background: #eef2f7;
+}
+
+.deleteSelectedBtn {
+    border: none;
+    background: #e53e3e;
+    color: #fff;
+}
+
+.deleteSelectedBtn:hover {
+    background: #c53030;
+}
+
+.selectAllBtn:disabled,
+.cancelSelectionBtn:disabled,
+.deleteSelectedBtn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.checkboxCell {
+    width: 44px;
+    text-align: center;
+}
+
+.rowCheckbox {
+    width: 16px;
+    height: 16px;
+    accent-color: #083862;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .deleteUsersBtn {
+        align-self: flex-start;
+    }
+
+    .selectionBar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 }
 
 /* Clickable user rows */
