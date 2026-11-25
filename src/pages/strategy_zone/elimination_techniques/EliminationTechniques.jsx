@@ -5,8 +5,6 @@ import { Sidebar } from "../../../components/common/sidebar/Sidebar";
 import { Topbar } from "../../../components/common/topbar/Topbar";
 import { HeaderCard } from "../../../components/common/HeaderCard";
 import { BackButton } from "../../../components/common/BackButton";
-import { strategyPrompts } from "../strategyPrompts";
-
 import styles from "./EliminationTechniques.module.css";
 
 
@@ -67,13 +65,11 @@ export const EliminationTechniques = () => {
   };
 
   const handleStartDrill = () => {
-      const prompt = strategyPrompts['Elimination Techniques'];
       navigate('/strategy-zone/drill', {
           state: {
               strategyTab: "Elimination Techniques",
               subCategory: "Elimination Techniques",
-              promptInstructions: prompt,
-              isDynamic: true
+              isDynamic: false,
           }
       });
   };

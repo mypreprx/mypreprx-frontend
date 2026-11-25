@@ -5,8 +5,6 @@ import { Sidebar } from "../../../components/common/sidebar/Sidebar";
 import { Topbar } from "../../../components/common/topbar/Topbar";
 import { BackButton } from "../../../components/common/BackButton";
 
-import { strategyPrompts } from "../strategyPrompts";
-
 import styles from "./PeriorityPatient.module.css";
 import "./PriorityPatientsFramework.css";
 import priorityImg from "../../../assets/priority.png";
@@ -124,13 +122,11 @@ export const PeriorityPatient = () => {
   const navigate = useNavigate();
 
   const handleStartDrill = () => {
-    const prompt = strategyPrompts["Priority Patients"];
     navigate("/strategy-zone/drill", {
       state: {
         strategyTab: "Priority Patients",
         subCategory: "Priority Patients",
-        promptInstructions: prompt,
-        isDynamic: true,
+        isDynamic: false,
       },
     });
   };

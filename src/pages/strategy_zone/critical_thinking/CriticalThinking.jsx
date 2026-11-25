@@ -5,8 +5,6 @@ import { Sidebar } from "../../../components/common/sidebar/Sidebar";
 import { Topbar } from "../../../components/common/topbar/Topbar";
 import { BackButton } from "../../../components/common/BackButton";
 
-import { strategyPrompts } from "../strategyPrompts";
-
 import styles from "./CriticalThinking.module.css";
 import "./CriticalThinkingFramework.css";
 import criticalThinkingImg from "../../../assets/criticalthinking.png";
@@ -103,13 +101,11 @@ export const CriticalThinking = () => {
   const navigate = useNavigate();
 
   const handleStartDrill = () => {
-    const prompt = strategyPrompts["Critical Thinking Drills"];
     navigate("/strategy-zone/drill", {
       state: {
         strategyTab: "Critical Thinking Drills",
         subCategory: "Critical Thinking Drills",
-        promptInstructions: prompt,
-        isDynamic: true,
+        isDynamic: false,
       },
     });
   };

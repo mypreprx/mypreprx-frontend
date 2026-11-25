@@ -5,8 +5,6 @@ import { Sidebar } from "../../../components/common/sidebar/Sidebar";
 import { Topbar } from "../../../components/common/topbar/Topbar";
 import { BackButton } from "../../../components/common/BackButton";
 
-import { strategyPrompts } from "../strategyPrompts";
-
 import styles from "./FivePharmShortcutRules.module.css";
 import "./FivePharmShortcutRules.css";
 import pharmImg from "../../../assets/pharmshortcuts.png";
@@ -78,13 +76,11 @@ export const FivePharmShortcutRules = () => {
   const navigate = useNavigate();
 
   const handleStartDrill = () => {
-    const prompt = strategyPrompts["Pharm Shortcuts"];
     navigate("/strategy-zone/drill", {
       state: {
         strategyTab: "Pharm Shortcuts",
         subCategory: "Pharm Shortcuts",
-        promptInstructions: prompt,
-        isDynamic: true,
+        isDynamic: false,
       },
     });
   };

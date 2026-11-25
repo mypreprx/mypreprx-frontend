@@ -5,8 +5,6 @@ import { Sidebar } from "../../../components/common/sidebar/Sidebar";
 import { Topbar } from "../../../components/common/topbar/Topbar";
 import { BackButton } from "../../../components/common/BackButton";
 
-import { strategyPrompts } from "../strategyPrompts";
-
 import styles from "./SataBootCamp.module.css";
 import "./SataBootCamp.css";
 import sataImg from "../../../assets/sata.png";
@@ -100,13 +98,12 @@ export const SataBootCamp = () => {
   const navigate = useNavigate();
 
   const handleStartDrill = () => {
-    const prompt = strategyPrompts["SATA Boot Camp"];
+    // Use the seeded SATA bank from the database — never AI generate.
     navigate("/strategy-zone/drill", {
       state: {
         strategyTab: "SATA Boot Camp",
         subCategory: "SATA Boot Camp",
-        promptInstructions: prompt,
-        isDynamic: true,
+        isDynamic: false,
       },
     });
   };

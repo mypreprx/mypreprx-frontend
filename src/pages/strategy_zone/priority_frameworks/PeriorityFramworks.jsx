@@ -13,8 +13,6 @@ import {
     ADPIENursingProcessIcon,
     SafetyFirstIcon,
 } from "../../../components/common/Icons";
-import { strategyPrompts } from "../strategyPrompts";
-
 import styles from "./PeriorityFramworks.module.css";
 
 
@@ -55,13 +53,12 @@ export const PeriorityFramworks = () => {
     const navigate = useNavigate();
 
     const handleCardClick = (cardTitle) => {
-        const prompt = strategyPrompts['Priority Framework'][cardTitle];
+        // Seeded Priority Framework banks — load from DB, never AI.
         navigate('/strategy-zone/drill', {
             state: {
                 strategyTab: "Priority Framework",
                 subCategory: cardTitle,
-                promptInstructions: prompt,
-                isDynamic: true
+                isDynamic: false,
             }
         });
     };
