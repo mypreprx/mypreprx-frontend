@@ -10,7 +10,7 @@ import socket from "./config/socket";
 import ProtectedRoute from "./components/ProtectedRoutes";
 
 // Pages
-import { HeroSection } from "./pages/starter/HeroSection";
+import { LandingPage } from "./pages/landing/LandingPage";
 import { SignupPage } from "./pages/signup/SignupPage";
 import { LoginPage } from "./pages/login/LoginPage";
 import { ForgotPasswordPage } from "./pages/login/ForgotPasswordPage";
@@ -187,7 +187,7 @@ const App = () => {
                 <div className="App">
                     <Routes>
                         {/* Public Routes */}
-                        <Route path="/" element={<HeroSection />} />
+                        <Route path="/" element={<LandingPage />} />
 
                         <Route element={<RedirectAuthenticatedUser />}>
                             <Route path="/signup" element={<SignupPage />} />
