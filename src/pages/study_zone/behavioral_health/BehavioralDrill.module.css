@@ -244,6 +244,15 @@
     padding-top: 3px;
 }
 
+.correctOptions {
+    border-color: #b7e4c7;
+}
+
+.correctOptionLetter {
+    background: #e6f6ee;
+    color: #0f7b4f;
+}
+
 .drillButtons {
     display: flex;
     justify-content: flex-end;

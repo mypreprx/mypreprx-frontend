@@ -121,17 +121,22 @@ export const BehavioralDrill = () => {
                       selectedOptions.length === currentQ.correctAnswers.length &&
                       selectedOptions.every(val => currentQ.correctAnswers.includes(val));
 
-    // Parse "A: text ... B: text ..." or "A. text ... B. text ..." into [{ letter, text }] rows
-    const parseWrongAnswers = (raw) => {
+    // Parse "A: text ... B: text ..." or "A. text ... B. text ..." into [{ letter, text }] rows.
+    // Newer banks store one entry per line so abbreviations like "C. difficile"
+    // cannot be mistaken for a new answer marker; fall back to the inline regex.
+    const parseLetterEntries = (raw) => {
         if (!raw) return [];
-        const parts = raw.match(/([A-F])[:.]\s*([\s\S]*?)(?=\s+[A-F][:.]|$)/g) || [];
+        const parts = raw.includes('\n')
+            ? raw.split('\n').map((line) => line.trim()).filter(Boolean)
+            : raw.match(/([A-F])[:.]\s*([\s\S]*?)(?=\s+[A-F][:.]|$)/g) || [];
         return parts.map((part) => {
             const m = part.match(/^([A-F])[:.]\s*([\s\S]*)$/);
             if (!m) return null;
             return { letter: m[1], text: m[2].trim() };
         }).filter(Boolean);
     };
-    const wrongAnswerRows = parseWrongAnswers(currentQ.whyIncorrect);
+    const wrongAnswerRows = parseLetterEntries(currentQ.whyIncorrect);
+    const correctOptionRows = parseLetterEntries(currentQ.correctOptionRationale);
 
     return (
         <div className={styles.layout}>
@@ -198,6 +203,24 @@ export const BehavioralDrill = () => {
                                 {isCorrect ? "Correct!" : "Incorrect."}
                             </div>
                             <p>{currentQ.rationale}</p>
+
+                            {currentQ.correctOptionRationale && (
+                                <div className={styles.teachingBlock}>
+                                    <h4>Why Each Correct Option Is Correct</h4>
+                                    {correctOptionRows.length > 0 ? (
+                                        <div className={`${styles.wrongAnswers} ${styles.correctOptions}`}>
+                                            {correctOptionRows.map((row, i) => (
+                                                <div key={i} className={styles.wrongAnswerRow}>
+                                                    <span className={`${styles.wrongAnswerLetter} ${styles.correctOptionLetter}`}>{row.letter}</span>
+                                                    <span className={styles.wrongAnswerText}>{row.text}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <p>{currentQ.correctOptionRationale}</p>
+                                    )}
+                                </div>
+                            )}
 
                             {currentQ.whyIncorrect && (
                                 <div className={styles.teachingBlock}>
