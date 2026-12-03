@@ -9,6 +9,7 @@ import Comparison from './components/Comparison.jsx';
 import Founder from './components/Founder.jsx';
 import TryQuestion from './components/TryQuestion.jsx';
 import CaseStudy from './components/CaseStudy.jsx';
+import FreeResources from './components/FreeResources.jsx';
 import Journey from './components/Journey.jsx';
 import Pricing from './components/Pricing.jsx';
 import Faq from './components/Faq.jsx';
@@ -33,6 +34,7 @@ export const LandingPage = () => {
         <Founder />
         <TryQuestion onNextQuestion={() => setQuestionOpen(true)} />
         <CaseStudy />
+        <FreeResources />
         <Journey />
         <Pricing />
         <Faq />

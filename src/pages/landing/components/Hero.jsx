@@ -4,6 +4,7 @@ import { LINKS } from '../config.js';
 const NAV = [
   { label: 'Features', href: '#features' },
   { label: 'Mind RX', href: '#mindrx' },
+  { label: 'Free Resources', href: '#resources' },
   { label: 'Pricing', href: '#pricing' },
   { label: 'FAQ', href: '#faq' },
 ];

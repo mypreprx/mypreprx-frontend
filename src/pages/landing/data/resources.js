@@ -1,0 +1,66 @@
+// Free cheat sheets. The PDFs live in public/resources/ and the cover images in public/images/resources/.
+// The server reads this same list, so add new resources here only.
+export const RESOURCES = [
+  {
+    id: 'prioritization',
+    title: 'Prioritization',
+    category: 'Management of Care',
+    pages: 2,
+    description: 'Screen, rank, act, reassess, plus the ABCDE warning signs.',
+    file: '/resources/PrepRx-prioritization-cheat-sheet.pdf',
+    cover: '/images/resources/prioritization.jpg',
+    color: 'teal',
+  },
+  {
+    id: 'analgesics',
+    title: 'Analgesics',
+    category: 'Pharmacology',
+    pages: 1,
+    description: 'Acetaminophen, NSAIDs, opioids, toxicity alerts and safety pearls.',
+    file: '/resources/PrepRx-analgesics-cheat-sheet.pdf',
+    cover: '/images/resources/analgesics.jpg',
+    color: 'magenta',
+  },
+  {
+    id: 'diabetes',
+    title: 'Diabetes Mellitus',
+    category: 'Adult Health',
+    pages: 2,
+    description: 'Type 1 vs type 2, the key numbers and priority cues.',
+    file: '/resources/PrepRx-diabetes-cheat-sheet.pdf',
+    cover: '/images/resources/diabetes.jpg',
+    color: 'gold',
+  },
+  {
+    id: 'dvt-pe',
+    title: 'DVT & Pulmonary Embolism',
+    category: 'Adult Health',
+    pages: 2,
+    description: "Virchow's triad, DVT vs PE cues, safety alerts and prevention.",
+    file: '/resources/PrepRx-dvt-pe-cheat-sheet.pdf',
+    cover: '/images/resources/dvt-pe.jpg',
+    color: 'gold',
+  },
+  {
+    id: 'infection-control',
+    title: 'Infection Control',
+    category: 'Fundamentals',
+    pages: 2,
+    description: 'Standard and transmission-based precautions, PPE and memory cues.',
+    file: '/resources/PrepRx-infection-control-cheat-sheet.pdf',
+    cover: '/images/resources/infection-control.jpg',
+    color: 'teal',
+  },
+  {
+    id: 'therapeutic-communication',
+    title: 'Therapeutic Communication',
+    category: 'Mental Health',
+    pages: 2,
+    description: 'Therapeutic techniques, relationship phases and barriers to avoid.',
+    file: '/resources/PrepRx-therapeutic-communication-cheat-sheet.pdf',
+    cover: '/images/resources/therapeutic-communication.jpg',
+    color: 'magenta',
+  },
+];
+
+export const ALL_RESOURCES_ID = 'all';

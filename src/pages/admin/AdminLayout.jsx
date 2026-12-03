@@ -16,6 +16,7 @@ const AdminLayout = () => {
         { label: 'Dashboard', path: '/admin/dashboard', icon: AdminDashboardIcon, iconProps: { width: 22, height: 22 } },
         { label: 'Analytics', path: '/admin/analytics', icon: AdminDashboardIcon, iconProps: { width: 22, height: 22 } },
         { label: 'Users', path: '/admin/users', icon: AdminUsersIcon, iconProps: { width: 22, height: 22 } },
+        { label: 'Free Resource Leads', path: '/admin/resource-leads', icon: AdminPromoIcon, iconProps: { width: 20, height: 20 } },
         { label: 'Promo Codes', path: '/admin/promo-codes', icon: AdminPromoIcon, iconProps: { width: 20, height: 20 } },
         { label: 'Crash Courses', path: '/admin/crash-courses', icon: AdminCoursesIcon, iconProps: { width: 20, height: 20 } },
         { label: 'Visualization Room', path: '/admin/visualizations', icon: AdminVideosIcon, iconProps: { width: 20, height: 20 } },

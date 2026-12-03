@@ -113,6 +113,8 @@ import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/dashboard/AdminDashboard";
 import AdminAnalytics from "./pages/admin/analytics/AdminAnalytics";
 import AdminUsers from "./pages/admin/users/AdminUsers";
+import AdminResourceLeads from "./pages/admin/resource_leads/AdminResourceLeads";
+import ResourceDownload from "./pages/download/ResourceDownload";
 import AdminPromoCodes from "./pages/admin/promo_codes/AdminPromoCodes";
 import AdminCrashCourses from "./pages/admin/crash_courses/AdminCrashCourses";
 import AdminSubliminalAudio from "./pages/admin/subliminal_audio/AdminSubliminalAudio";
@@ -188,6 +190,7 @@ const App = () => {
                     <Routes>
                         {/* Public Routes */}
                         <Route path="/" element={<LandingPage />} />
+                        <Route path="/download/:filename" element={<ResourceDownload />} />
 
                         <Route element={<RedirectAuthenticatedUser />}>
                             <Route path="/signup" element={<SignupPage />} />
@@ -310,6 +313,7 @@ const App = () => {
                                 <Route path="dashboard" element={<AdminDashboard />} />
                                 <Route path="analytics" element={<AdminAnalytics />} />
                                 <Route path="users" element={<AdminUsers />} />
+                                <Route path="resource-leads" element={<AdminResourceLeads />} />
                                 <Route path="promo-codes" element={<AdminPromoCodes />} />
                                 <Route path="promo-codes/create" element={<AdminPromoCodes />} />
                                 <Route path="promo-codes/edit" element={<AdminPromoCodes />} />
