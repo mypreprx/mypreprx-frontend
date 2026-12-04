@@ -83,6 +83,11 @@ export default function CaseStudy() {
   }
 
   const fullyCorrect = steps.filter((_, i) => stepScore(i)).length;
+  const letterOf = (id) => String(id || '').toUpperCase();
+  const correctOptions = step?.options.filter((o) => o.correct) || [];
+  const incorrectOptions = step?.options.filter((o) => !o.correct) || [];
+  const correctLetters = correctOptions.map((o) => letterOf(o.id)).join(', ');
+  const isStepRight = !done && isChecked ? stepScore(index) : false;
 
   return (
     <section id="case-study" className="case-section">
@@ -129,10 +134,40 @@ export default function CaseStudy() {
 
                 {isChecked && (
                   <div className="try-answer">
-                    <div className={stepScore(index) ? 'verdict right' : 'verdict wrong'}>
-                      {stepScore(index) ? 'Correct!' : 'Not quite. Correct answers are in green, and any you missed are labelled.'}
+                    <div className={isStepRight ? 'verdict right' : 'verdict wrong'}>
+                      {isStepRight
+                        ? 'Correct! You think like a nurse.'
+                        : step.type === 'single'
+                          ? `Not quite. The answer is ${correctLetters}.`
+                          : 'Not quite. Correct answers are in green, and any you missed are labelled.'}
                     </div>
-                    <p className="rationale-lead"><b>Rationale:</b> {step.rationale}</p>
+
+                    {step.type === 'single' ? (
+                      <p className="rationale-lead">
+                        <b>Why {correctLetters} is right:</b> {correctOptions[0]?.why}
+                      </p>
+                    ) : (
+                      <>
+                        <p className="rationale-lead"><b>Why these answers are right:</b></p>
+                        <div className="rationale-list">
+                          {correctOptions.map((o) => (
+                            <p key={o.id}>
+                              <span className="rationale-x">{letterOf(o.id)}</span>
+                              {o.why}
+                            </p>
+                          ))}
+                        </div>
+                      </>
+                    )}
+
+                    <div className="rationale-list">
+                      {incorrectOptions.map((o) => (
+                        <p key={o.id}>
+                          <span className="rationale-x">{letterOf(o.id)}</span>
+                          {o.why}
+                        </p>
+                      ))}
+                    </div>
                   </div>
                 )}
 
