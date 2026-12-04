@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { RESOURCES, ALL_RESOURCES_ID } from '../data/resources.js';
 import { LINKS } from '../config.js';
+import api from '../../../config/axiosInstance.js';
 
 const SAVED_EMAIL_KEY = 'preprx-resource-email';
 
@@ -41,24 +42,24 @@ export default function ResourcePopup({ resourceId, onClose }) {
     }
     setStatus('sending');
     try {
-      const res = await fetch('/api/resource-requests', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: email.trim(),
-          name: name.trim(),
-          resourceIds: ids,
-          marketingOptIn: false,
-          website,
-          source: 'free-resources-section',
-        }),
+      // Must hit api.mypreprx.com — a relative /api/... URL posts to the website host and 405s in production.
+      await api.post('/resource-requests', {
+        email: email.trim(),
+        name: name.trim(),
+        resourceIds: ids,
+        marketingOptIn: false,
+        website,
+        source: 'free-resources-section',
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
       saveEmail(email.trim());
       setStatus('sent');
     } catch (err) {
-      setError(err.message || 'Something went wrong. Please try again.');
+      const msg =
+        err.response?.data?.error ||
+        err.response?.data?.message ||
+        err.message ||
+        'Something went wrong. Please try again.';
+      setError(msg);
       setStatus('form');
     }
   }
