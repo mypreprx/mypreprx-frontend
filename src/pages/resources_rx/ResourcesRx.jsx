@@ -1,142 +1,257 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Sidebar } from "../../components/common/sidebar/Sidebar";
-import { Topbar } from "../../components/common/topbar/Topbar";
-import { HeaderCard } from "../../components/common/HeaderCard";
-import { STUDY_PLANNER_PDF, STUDY_PLANNER_PDF_NAME } from "./StudyPlanner";
-import { CARE_MAPS_PDF, CARE_MAPS_PDF_NAME } from "./CareMaps";
-import { CHEAT_SHEETS_PDF, CHEAT_SHEETS_PDF_NAME } from "./CheatSheets";
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-import "./ResourcesRx.css";
+import { Sidebar } from '../../components/common/sidebar/Sidebar';
+import { Topbar } from '../../components/common/topbar/Topbar';
+import api from '../../config/axiosInstance';
+import useAuthStore from '../../store/authStore';
+import { resolveRecommendedLibraryIdsFromWeakAreas } from '../progress/remediation/remediationResources';
+import {
+  LIBRARY_FILTERS,
+  LIBRARY_RESOURCES,
+  RECOMMENDED_FILTER,
+} from './libraryResources';
+
+import './ResourcesRx.css';
 
 export const ResourcesRx = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [activeFilter, setActiveFilter] = useState("All");
   const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeFilter, setActiveFilter] = useState(RECOMMENDED_FILTER);
+  const [query, setQuery] = useState('');
+  const [recommendedIds, setRecommendedIds] = useState([]);
+  const [weakAreasLoading, setWeakAreasLoading] = useState(true);
 
-  const filters = ["All", "Cheat Sheets", "Study planner", "Care Maps"];
+  useEffect(() => {
+    let cancelled = false;
 
-  const resourceCards = [
-    {
-      id: 1,
-      title: "Study planner",
-      description: "Organize your NCLEX journey with our comprehensive weekly study maps.",
-      category: "Study planner",
-      link: "/resources-rx/study-planner",
-      download: STUDY_PLANNER_PDF,
-      downloadName: STUDY_PLANNER_PDF_NAME
-    },
-    {
-      id: 2,
-      title: "Cheat Sheets",
-      description: "High-yield pharmacology and lab value shortcuts for quick review.",
-      category: "Cheat Sheets",
-      link: "/resources-rx/cheat-sheets",
-      download: CHEAT_SHEETS_PDF,
-      downloadName: CHEAT_SHEETS_PDF_NAME
-    },
-    {
-      id: 3,
-      title: "Care Maps",
-      description: "Visual logic flows for the most common nursing diagnoses and interventions.",
-      category: "Care Maps",
-      link: "/resources-rx/care-maps",
-      download: CARE_MAPS_PDF,
-      downloadName: CARE_MAPS_PDF_NAME
-    },
-    {
-      id: 4,
-      title: "Affiliate Tie-Ins",
-      description: "Exclusive discounts and resources from our trusted nursing education partners.",
-      category: "All",
-      comingSoon: true
+    async function loadWeakAreas() {
+      const userId = user?._id || user?.id;
+      if (!userId) {
+        if (!cancelled) {
+          setRecommendedIds([]);
+          setWeakAreasLoading(false);
+        }
+        return;
+      }
+
+      try {
+        setWeakAreasLoading(true);
+        const response = await api.get(`/user/Analytics/${userId}`);
+        if (cancelled) return;
+        const weakAreas = (response.data?.data?.weakAreas || []).filter(
+          (area) => typeof area.mastery === 'number' && area.mastery < 60
+        );
+        setRecommendedIds(resolveRecommendedLibraryIdsFromWeakAreas(weakAreas));
+      } catch {
+        if (!cancelled) setRecommendedIds([]);
+      } finally {
+        if (!cancelled) setWeakAreasLoading(false);
+      }
     }
-  ];
 
-  const filteredCards = activeFilter === "All" 
-    ? resourceCards 
-    : resourceCards.filter(card => card.category === activeFilter);
+    loadWeakAreas();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  const recommendedResources = useMemo(
+    () => LIBRARY_RESOURCES.filter((resource) => recommendedIds.includes(resource.id)),
+    [recommendedIds]
+  );
+
+  const filterCounts = useMemo(
+    () => ({
+      [RECOMMENDED_FILTER]: recommendedResources.length,
+      All: LIBRARY_RESOURCES.length,
+      'Cheat Sheets': LIBRARY_RESOURCES.filter((r) => r.filter === 'Cheat Sheets').length,
+      'Study planner': LIBRARY_RESOURCES.filter((r) => r.filter === 'Study planner').length,
+      'Care Maps': LIBRARY_RESOURCES.filter((r) => r.filter === 'Care Maps').length,
+    }),
+    [recommendedResources.length]
+  );
+
+  const filteredResources = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return LIBRARY_RESOURCES.filter((resource) => {
+      let matchesFilter = true;
+      if (activeFilter === RECOMMENDED_FILTER) {
+        matchesFilter = recommendedIds.includes(resource.id);
+      } else if (activeFilter !== 'All') {
+        matchesFilter = resource.filter === activeFilter;
+      }
+      if (!matchesFilter) return false;
+      if (!needle) return true;
+      const haystack = [
+        resource.title,
+        resource.description,
+        resource.categoryLabel,
+        resource.typeLabel,
+        resource.filter,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(needle);
+    });
+  }, [activeFilter, query, recommendedIds]);
+
+  function openResource(resource) {
+    navigate('/resources-rx/document', {
+      state: {
+        pdfPath: resource.file,
+        pdfName: resource.fileName,
+        title: resource.title,
+        subtitle: resource.description,
+        returnTo: '/resources-rx',
+        returnLabel: 'Back to Resources Rx',
+      },
+    });
+  }
 
   return (
     <div className="rrx-container">
-      {/* SIDEBAR */}
       <Sidebar sidebarOpen={sidebarOpen} />
 
-      {/* MAIN CONTENT AREA */}
       <div className="rrx-main-area">
-        {/* TOPBAR */}
-        <Topbar 
-          pageTitle="Resources Rx" 
-          sidebarOpen={sidebarOpen} 
-          setSidebarOpen={setSidebarOpen} 
+        <Topbar
+          pageTitle="Resources Rx"
+          sidebarOpen={sidebarOpen}
+          setSidebarOpen={setSidebarOpen}
         />
 
         <div className="rrx-content-scroll">
-          {/* HEADER CARD */}
-          <HeaderCard
-            title="Resource RX"
-            subtitle="Prescriptions for Growth: High-yield tools to accelerate your learning."
-            className="rrx-header-card"
-          />
-
-          {/* FOLLOW US */}
-          <div className="rrx-promo-banner">
-            <p>
-              Follow us for daily tips on 
-              <span className="rrx-social tiktok"> TikTok</span>, 
-              <span className="rrx-social instagram"> Instagram</span>, and 
-              <span className="rrx-social youtube"> YouTube</span>
-            </p>
-          </div>
-
-          {/* FILTERS */}
-          <div className="rrx-filter-group">
-            {filters.map((filter) => (
-              <button
-                key={filter}
-                className={`rrx-filter-btn ${activeFilter === filter ? "active" : ""}`}
-                onClick={() => setActiveFilter(filter)}
-              >
-                {filter}
-              </button>
-            ))}
-          </div>
-
-          {/* CARDS GRID */}
-          <div className="rrx-grid">
-            {filteredCards.map((card) => (
-              <div key={card.id} className="rrx-card" onClick={() => card.link && navigate(card.link)}>
-                <div className="rrx-card-content">
-                  <span className="rrx-card-category">{card.category}</span>
-                  <h3>{card.title}</h3>
-                  <p>{card.description}</p>
-                </div>
-                <div className="rrx-card-footer">
-                  {card.comingSoon ? (
-                    <span className="rrx-coming-soon">Coming Soon</span>
-                  ) : card.download ? (
-                    <a
-                      className="rrx-download-btn"
-                      href={card.download}
-                      download={card.downloadName || true}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 15V3M12 15L8 11M12 15L16 11M2 17V18C2 19.6569 3.34315 21 5 21H19C20.6569 21 22 19.6569 22 18V17" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      </svg>
-                      Download
-                    </a>
-                  ) : (
-                    <button className="rrx-download-btn" onClick={(e) => e.stopPropagation()}>
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 15V3M12 15L8 11M12 15L16 11M2 17V18C2 19.6569 3.34315 21 5 21H19C20.6569 21 22 19.6569 22 18V17" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      </svg>
-                      Download
-                    </button>
-                  )}
-                </div>
+          <div className="rrx-page">
+            <div className="rrx-library-header">
+              <div className="rrx-library-copy">
+                <h1>Resources Rx</h1>
+                <p>Prescriptions for Growth: High-yield tools to accelerate your learning.</p>
               </div>
-            ))}
+
+              <div className="rrx-library-tools">
+                <label className="rrx-search">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+                    <path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search topics, e.g. potassium"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="rrx-filter-group" role="tablist" aria-label="Resource filters">
+              {LIBRARY_FILTERS.map((filter) => (
+                <button
+                  key={filter}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeFilter === filter}
+                  className={`rrx-filter-btn${activeFilter === filter ? ' active' : ''}`}
+                  onClick={() => setActiveFilter(filter)}
+                >
+                  <span>{filter}</span>
+                  <span className="rrx-filter-count">{filterCounts[filter] ?? 0}</span>
+                </button>
+              ))}
+            </div>
+
+          {activeFilter === RECOMMENDED_FILTER && weakAreasLoading ? (
+            <div className="rrx-empty">
+              <h3>Finding your weak areas…</h3>
+              <p>Pulling personalized cheat sheets from your treatment plan.</p>
+            </div>
+          ) : filteredResources.length === 0 ? (
+            <div className="rrx-empty">
+              {activeFilter === RECOMMENDED_FILTER ? (
+                <>
+                  <h3>No recommendations yet</h3>
+                  <p>
+                    Practice a few quizzes so we can detect weak areas, then we&apos;ll recommend
+                    matching cheat sheets here.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h3>No resources match</h3>
+                  <p>Try another filter or clear your search.</p>
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="rrx-grid">
+              {filteredResources.map((resource) => {
+                const isRecommended = recommendedIds.includes(resource.id);
+                return (
+                  <article
+                    key={resource.id}
+                    className={`rrx-card${isRecommended && activeFilter === RECOMMENDED_FILTER ? ' rrx-card-recommended' : ''}`}
+                  >
+                    {isRecommended && (
+                      <span className="rrx-card-badge">Recommended for you</span>
+                    )}
+
+                    <div className={`rrx-card-cover tone-${resource.coverTone}`}>
+                      {resource.cover ? (
+                        <img src={resource.cover} alt="" loading="lazy" />
+                      ) : (
+                        <object
+                          className="rrx-card-pdf-thumb"
+                          data={`${resource.file}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+                          type="application/pdf"
+                          aria-label={`${resource.title} preview`}
+                        >
+                          <div className="rrx-card-cover-fallback">
+                            <span>{resource.typeLabel}</span>
+                            <strong>{resource.title}</strong>
+                          </div>
+                        </object>
+                      )}
+                    </div>
+
+                    <div className="rrx-card-body">
+                      <div className="rrx-card-tags">
+                        <span className={`rrx-tag rrx-tag-${resource.typeTone}`}>{resource.typeLabel}</span>
+                        <span className="rrx-tag rrx-tag-muted">{resource.categoryLabel}</span>
+                      </div>
+
+                      <h3>{resource.title}</h3>
+                      <p>{resource.description}</p>
+
+                      <div className="rrx-card-link">
+                        <span className="rrx-card-link-icon" aria-hidden="true">PDF</span>
+                        <span>
+                          {resource.pages} page{resource.pages === 1 ? '' : 's'}
+                        </span>
+                      </div>
+
+                      <div className="rrx-card-actions">
+                        <button
+                          type="button"
+                          className="rrx-btn rrx-btn-open"
+                          onClick={() => openResource(resource)}
+                        >
+                          Open
+                        </button>
+                        <a
+                          className="rrx-btn rrx-btn-download"
+                          href={resource.file}
+                          download={resource.fileName}
+                        >
+                          Download
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
           </div>
         </div>
       </div>

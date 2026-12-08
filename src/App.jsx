@@ -115,6 +115,8 @@ import AdminAnalytics from "./pages/admin/analytics/AdminAnalytics";
 import AdminUsers from "./pages/admin/users/AdminUsers";
 import AdminResourceLeads from "./pages/admin/resource_leads/AdminResourceLeads";
 import ResourceDownload from "./pages/download/ResourceDownload";
+import RemediationPlan from "./pages/progress/remediation/RemediationPlan";
+import RemediationDocument from "./pages/progress/remediation/RemediationDocument";
 import AdminPromoCodes from "./pages/admin/promo_codes/AdminPromoCodes";
 import AdminCrashCourses from "./pages/admin/crash_courses/AdminCrashCourses";
 import AdminSubliminalAudio from "./pages/admin/subliminal_audio/AdminSubliminalAudio";
@@ -276,6 +278,7 @@ const App = () => {
                             {/* Progress */}
                             <Route path="/progress" element={<Progress />} />
                             <Route path="/progress/view-treatment-plan" element={<ViewTreatmentPlan />} />
+                            <Route path="/progress/remediation-plan" element={<RemediationPlan />} />
 
 
                             <Route path="/resources-rx" element={<ResourcesRx />} />
@@ -285,6 +288,7 @@ const App = () => {
                             <Route path="/resources-rx/study-planner" element={<StudyPlanner />} />
 
                             <Route path="/resources-rx/cheat-sheets" element={<CheatSheets />} />
+                            <Route path="/resources-rx/document" element={<RemediationDocument />} />
 
                             <Route path="/profile" element={<Profile />} />
 

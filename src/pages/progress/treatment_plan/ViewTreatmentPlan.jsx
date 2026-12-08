@@ -155,14 +155,13 @@ export const ViewTreatmentPlan = () => {
     const weekDays = useMemo(() => getCurrentWeekDays(), []);
 
     const openTopicReview = (area) => {
-        if (area?.topicTitle && area.topicTitle !== "Unknown Topic") {
-            const formattedTitle = area.topicTitle.toLowerCase().replace(/[\s/]+/g, "-");
-            navigate(`/study-zone/topic/${formattedTitle}`, {
-                state: { topicId: area.topicId, title: area.topicTitle },
-            });
-            return;
-        }
-        navigate("/study-zone/all-topics");
+        navigate('/progress/remediation-plan', {
+            state: {
+                topicId: area?.topicId,
+                topicTitle: area?.topicTitle || 'Weak topic',
+                mastery: typeof area?.mastery === 'number' ? area.mastery : 0,
+            },
+        });
     };
 
     return (
